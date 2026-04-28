@@ -1,32 +1,14 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import dataSource from './database/data-source';
 
 @Module({
   imports: [
     ConfigModule.forRoot(),
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-
-        host: configService.get('DB_HOST'),
-        port: +configService.get('DB_PORT'),
-        username: configService.get('DB_USERNAME'),
-        password: configService.get('DB_PASSWORD'),
-        database: configService.get('DB_NAME'),
-
-        entities: ['dist/src/**/*.entity.js'],
-        synchronize: false,
-        migrations: ['dist/src/db/migrations/*.js'],
-        cli: {
-          migrationsDir: 'src/database/migrations'
-        }
-      }),
-    })
+    TypeOrmModule.forRoot(dataSource.options),
   ],
   controllers: [AppController],
   providers: [AppService],
